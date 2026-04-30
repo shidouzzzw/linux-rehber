@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linux Kılavuzu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .step-card {
+            transition: all 0.3s ease;
+        }
+        .step-card:hover {
+            transform: translateY(-5px);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .terminal {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 20px;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+        }
+        .terminal-header {
+            background: #333;
+            padding: 8px;
+            border-radius: 8px 8px 0 0;
+            margin: -20px -20px 15px -20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .command {
+            color: #0f0;
+            margin: 5px 0;
+        }
+        .app-card {
+            transition: all 0.3s ease;
+        }
+        .app-card:hover {
+            transform: scale(1.05);
+        }
+        .section-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        .section-card:hover {
+            border-left-color: #3b82f6;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .feature-icon {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .chart-container {
+            position: relative;
+            height: 200px;
+        }
+        
+        /* Search animations */
+        .search-result-item {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Notification animations */
+        .notification-item {
+            animation: fadeInUp 0.3s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* System monitor animations */
+        .system-monitor-card {
+            animation: scaleIn 0.5s ease-out;
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        /* Enhanced hover effects */
+        .enhanced-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .enhanced-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Loading animations */
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fab fa-linux text-3xl text-green-600 feature-icon"></i>
+                    <h1 class="text-2xl font-bold gradient-text">Linux Kılavuzu</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-600">Adım:</span>
+                        <div class="flex space-x-2">
+                            <div id="step1-indicator" class="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center text-sm font-bold">1</div>
+                            <div id="step2-indicator" class="w-8 h-8 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center text-sm font-bold">2</div>
+                            <div id="step3-indicator" class="w-8 h-8 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center text-sm font-bold">3</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Progress Bar -->
+            <div class="mt-3 bg-gray-200 rounded-full h-2">
+                <div id="progress-bar" class="progress-bar bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full" style="width: 33%"></div>
+            </div>
+        </div>
+    </header>
+
+    
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Step 1: Linux Distribution Selection -->
+        <div id="step1" class="step-content fade-in">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Hangi Linux Dağıtımını Kullanıyorsunuz?</h2>
+                    <p class="text-gray-600">Kullandığınız Linux dağıtımını seçerek devam edin</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('debian')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-debian text-4xl text-red-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Debian</h3>
+                            <p class="text-gray-600 text-sm">Stabil ve güvenilir</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('ubuntu')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-orange-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-ubuntu text-4xl text-orange-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Ubuntu</h3>
+                            <p class="text-gray-600 text-sm">Kullanıcı dostu</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('fedora')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-fedora text-4xl text-blue-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Fedora</h3>
+                            <p class="text-gray-600 text-sm">Güncel teknolojiler</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('arch')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-archlinux text-4xl text-blue-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Arch Linux</h3>
+                            <p class="text-gray-600 text-sm">Minimal ve özelleştirilebilir</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('mint')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-linux text-4xl text-green-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Linux Mint</h3>
+                            <p class="text-gray-600 text-sm">Windows benzeri deneyim</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('opensuse')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-suse text-4xl text-green-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">openSUSE</h3>
+                            <p class="text-gray-600 text-sm">Kurumsal ve güvenilir</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('centos')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-yellow-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-centos text-4xl text-yellow-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">CentOS</h3>
+                            <p class="text-gray-600 text-sm">Enterprise stabilitesi</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('gentoo')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-purple-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-gentoo text-4xl text-purple-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Gentoo</h3>
+                            <p class="text-gray-600 text-sm">Kaynaktan derleme</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('slackware')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-indigo-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-slack text-4xl text-indigo-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Slackware</h3>
+                            <p class="text-gray-600 text-sm">Klasik ve stabil</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('alpine')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-cyan-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-linux text-4xl text-cyan-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Alpine Linux</h3>
+                            <p class="text-gray-600 text-sm">Hafif ve güvenli</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('kali')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-linux text-4xl text-gray-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Kali Linux</h3>
+                            <p class="text-gray-600 text-sm">Penetrasyon testi</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('popos')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-pink-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-linux text-4xl text-pink-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Pop!_OS</h3>
+                            <p class="text-gray-600 text-sm">Geliştirici odaklı</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('elementary')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-teal-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-linux text-4xl text-teal-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Elementary OS</h3>
+                            <p class="text-gray-600 text-sm">macOS benzeri</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('zorin')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-linux text-4xl text-blue-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Zorin OS</h3>
+                            <p class="text-gray-600 text-sm">Windows geçişi</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('deepin')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-orange-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-linux text-4xl text-orange-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Deepin</h3>
+                            <p class="text-gray-600 text-sm">Çin'den elegant</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('mx')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-linux text-4xl text-green-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">MX Linux</h3>
+                            <p class="text-gray-600 text-sm">Orta seviye</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDistribution('manjaro')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-indigo-100 rounded-full flex items-center justify-center">
+                                <i class="fab fa-linux text-4xl text-indigo-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Manjaro</h3>
+                            <p class="text-gray-600 text-sm">Arch tabanlı kullanıcı dostu</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Desktop Environment Selection -->
+        <div id="step2" class="step-content hidden">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Masaüstü Ortamınız Nedir?</h2>
+                    <p class="text-gray-600">Kullandığınız masaüstü ortamını seçin</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDesktop('gnome')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-purple-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-desktop text-4xl text-purple-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">GNOME</h3>
+                            <p class="text-gray-600 text-sm">Modern ve minimalist</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDesktop('kde')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-cube text-4xl text-blue-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">KDE Plasma</h3>
+                            <p class="text-gray-600 text-sm">Özelleştirilebilir ve zengin özellikli</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDesktop('xfce')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-th text-4xl text-green-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">XFCE</h3>
+                            <p class="text-gray-600 text-sm">Hafif ve hızlı</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDesktop('cinnamon')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-orange-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-window-restore text-4xl text-orange-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Cinnamon</h3>
+                            <p class="text-gray-600 text-sm">Geleneksel ve kullanıcı dostu</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDesktop('mate')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-leaf text-4xl text-green-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">MATE</h3>
+                            <p class="text-gray-600 text-sm">GNOME 2'in devamı</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-card bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl" onclick="selectDesktop('budgie')">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-indigo-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-dove text-4xl text-indigo-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Budgie</h3>
+                            <p class="text-gray-600 text-sm">Modern ve şık</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Results -->
+        <div id="step3" class="step-content hidden">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-8">
+                    <h2 class="text-4xl font-bold gradient-text mb-4">Özel Linux Kılavuzunuz</h2>
+                    <p class="text-gray-600 text-lg">Seçtiğiniz <span id="selected-distro" class="font-bold text-blue-600"></span> ve <span id="selected-desktop" class="font-bold text-purple-600"></span> için kapsamlı bilgiler</p>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <div class="flex flex-wrap justify-center mb-8 border-b">
+                    <button onclick="showTab('overview')" class="tab-button active px-6 py-3 text-white rounded-t-lg mr-2" id="tab-overview">
+                        <i class="fas fa-home mr-2"></i>Genel Bakış
+                    </button>
+                    <button onclick="showTab('system')" class="tab-button px-6 py-3 bg-gray-200 text-gray-700 rounded-t-lg mr-2 hover:bg-gray-300" id="tab-system">
+                        <i class="fas fa-cogs mr-2"></i>Sistem
+                    </button>
+                    <button onclick="showTab('development')" class="tab-button px-6 py-3 bg-gray-200 text-gray-700 rounded-t-lg mr-2 hover:bg-gray-300" id="tab-development">
+                        <i class="fas fa-code mr-2"></i>Geliştirme
+                    </button>
+                    <button onclick="showTab('gaming')" class="tab-button px-6 py-3 bg-gray-200 text-gray-700 rounded-t-lg mr-2 hover:bg-gray-300" id="tab-gaming">
+                        <i class="fas fa-gamepad mr-2"></i>Oyun
+                    </button>
+                    <button onclick="showTab('security')" class="tab-button px-6 py-3 bg-gray-200 text-gray-700 rounded-t-lg mr-2 hover:bg-gray-300" id="tab-security">
+                        <i class="fas fa-shield-alt mr-2"></i>Güvenlik
+                    </button>
+                    <button onclick="showTab('multimedia')" class="tab-button px-6 py-3 bg-gray-200 text-gray-700 rounded-t-lg mr-2 hover:bg-gray-300" id="tab-multimedia">
+                        <i class="fas fa-photo-video mr-2"></i>Çoklu Ortam
+                    </button>
+                </div>
+
+                <!-- Tab Content: Overview -->
+                <div id="content-overview" class="tab-content">
+                    <!-- System Info Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="section-card bg-white rounded-lg shadow-lg p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-4">
+                                    <i class="fas fa-linux text-2xl text-blue-600"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-800">Dağıtım Bilgisi</h3>
+                            </div>
+                            <div id="distro-info" class="space-y-2">
+                                <!-- Content will be populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <div class="section-card bg-white rounded-lg shadow-lg p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mr-4">
+                                    <i class="fas fa-desktop text-2xl text-purple-600"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-800">Masaüstü Ortamı</h3>
+                            </div>
+                            <div id="desktop-info" class="space-y-2">
+                                <!-- Content will be populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <div class="section-card bg-white rounded-lg shadow-lg p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mr-4">
+                                    <i class="fas fa-microchip text-2xl text-green-600"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-800">Sistem Kaynakları</h3>
+                            </div>
+                            <div id="system-resources" class="space-y-2">
+                                <!-- Content will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg shadow-lg p-6 mb-8 text-white">
+                        <h3 class="text-2xl font-bold mb-4">Hızlı İstatistikler</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold" id="total-commands">0</div>
+                                <div class="text-sm opacity-90">Terminal Komutu</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold" id="total-apps">0</div>
+                                <div class="text-sm opacity-90">Uygulama</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold" id="total-tips">0</div>
+                                <div class="text-sm opacity-90">İpucu</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold" id="compatibility-score">0%</div>
+                                <div class="text-sm opacity-90">Uyumluluk</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Popular Applications -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-star text-yellow-500 mr-2"></i>
+                            Popüler Uygulamalar
+                        </h3>
+                        <div id="popular-apps" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Apps will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Content: System -->
+                <div id="content-system" class="tab-content hidden">
+                    <!-- System Information -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+                            Sistem Bilgileri
+                        </h3>
+                        <div id="system-info" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+
+                    <!-- Hardware Compatibility -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-microchip text-green-500 mr-2"></i>
+                            Donanım Uyumluluğu
+                        </h3>
+                        <div id="hardware-compatibility" class="space-y-4">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Terminal Commands -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-terminal text-green-500 mr-2"></i>
+                            Terminal Komutları
+                        </h3>
+                        <div class="terminal">
+                            <div class="terminal-header">
+                                <div class="terminal-dot bg-red-500"></div>
+                                <div class="terminal-dot bg-yellow-500"></div>
+                                <div class="terminal-dot bg-green-500"></div>
+                            </div>
+                            <div id="terminal-commands">
+                                <!-- Commands will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Optimization -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-tachometer-alt text-orange-500 mr-2"></i>
+                            Performans Optimizasyonu
+                        </h3>
+                        <div id="performance-tips" class="space-y-3">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Content: Development -->
+                <div id="content-development" class="tab-content hidden">
+                    <!-- Development Tools -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-code text-blue-500 mr-2"></i>
+                            Geliştirme Araçları
+                        </h3>
+                        <div id="dev-tools" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- IDEs and Editors -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-laptop-code text-purple-500 mr-2"></i>
+                            IDE'ler ve Editörler
+                        </h3>
+                        <div id="ides-editors" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Version Control -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-code-branch text-green-500 mr-2"></i>
+                            Versiyon Kontrolü
+                        </h3>
+                        <div id="version-control" class="space-y-4">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Container and Virtualization -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-cube text-orange-500 mr-2"></i>
+                            Konteyner ve Sanallaştırma
+                        </h3>
+                        <div id="containers-vms" class="space-y-4">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Content: Gaming -->
+                <div id="content-gaming" class="tab-content hidden">
+                    <!-- Gaming Platforms -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-gamepad text-purple-500 mr-2"></i>
+                            Oyun Platformları
+                        </h3>
+                        <div id="gaming-platforms" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Game Compatibility -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-puzzle-piece text-blue-500 mr-2"></i>
+                            Oyun Uyumluluğu
+                        </h3>
+                        <div id="game-compatibility" class="space-y-4">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Gaming Performance -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-tachometer-alt text-green-500 mr-2"></i>
+                            Oyun Performansı
+                        </h3>
+                        <div id="gaming-performance" class="space-y-4">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Content: Security -->
+                <div id="content-security" class="tab-content hidden">
+                    <!-- Security Tools -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-shield-alt text-red-500 mr-2"></i>
+                            Güvenlik Araçları
+                        </h3>
+                        <div id="security-tools" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Privacy Settings -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-user-secret text-purple-500 mr-2"></i>
+                            Gizlilik Ayarları
+                        </h3>
+                        <div id="privacy-settings" class="space-y-4">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Firewall Configuration -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-fire text-orange-500 mr-2"></i>
+                            Firewall Yapılandırması
+                        </h3>
+                        <div id="firewall-config" class="space-y-4">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Content: Multimedia -->
+                <div id="content-multimedia" class="tab-content hidden">
+                    <!-- Media Players -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-play text-blue-500 mr-2"></i>
+                            Medya Oynatıcılar
+                        </div>
+                        <div id="media-players" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Audio/Video Codecs -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-file-audio text-green-500 mr-2"></i>
+                            Ses/Video Codec'leri
+                        </h3>
+                        <div id="codecs" class="space-y-4">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Graphics and Design -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-palette text-purple-500 mr-2"></i>
+                            Grafik ve Tasarım
+                        </div>
+                        <div id="graphics-design" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips and Tricks Section -->
+                <div class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg shadow-lg p-6 mb-8 border-2 border-blue-200">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>
+                        İpuçları ve Püf Noktaları
+                    </h3>
+                    <div id="tips-tricks" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Tips will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Troubleshooting Section -->
+                <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                        <i class="fas fa-wrench text-red-500 mr-2"></i>
+                        Sorun Giderme
+                    </h3>
+                    <div id="troubleshooting" class="space-y-4">
+                        <!-- Content will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="text-center">
+                    <button onclick="exportGuide()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg mr-4 transition-colors">
+                        <i class="fas fa-download mr-2"></i>
+                        İndir (PDF)
+                    </button>
+                    <button onclick="printGuide()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg mr-4 transition-colors">
+                        <i class="fas fa-print mr-2"></i>
+                        Yazdır
+                    </button>
+                    <button onclick="shareGuide()" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-6 rounded-lg mr-4 transition-colors">
+                        <i class="fas fa-share-alt mr-2"></i>
+                        Paylaş
+                    </button>
+                    <button onclick="resetSelection()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                        <i class="fas fa-redo mr-2"></i>
+                        Yeni Seçim
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2024 Linux Kılavuzu. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+
+                <!-- Tab : System -->Content
